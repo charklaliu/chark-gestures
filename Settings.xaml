@@ -66,7 +66,7 @@
        <CheckBox Name="tabs" Content="右击标签关闭该页"/>
        <CheckBox Name="plus" Content="右击 ＋ 打开或搜索剪贴板"/>
        <CheckBox Name="pageDrags" Content="拖动链接与划词搜索" ToolTip="拖动链接打开新标签；选中文字后直接向右拖动搜索（无需 Ctrl）。"/>
-       <CheckBox Name="visual" Content="显示轨迹和居中提示"/>
+       <CheckBox Name="remoteInput" Content="兼容远程鼠标输入" ToolTip="仅在远程桌面软件的注入鼠标事件导致手势无效时开启；默认关闭，避免拦截其他自动化输入。"/><CheckBox Name="visual" Content="显示轨迹和居中提示"/>
        <Grid Margin="0,7,0,4"><TextBlock>触发距离</TextBlock><TextBlock Name="val" HorizontalAlignment="Right" Foreground="#087AFF" FontWeight="SemiBold"/></Grid>
        <Slider Name="distance" Minimum="6" Maximum="48" TickFrequency="2" TickPlacement="BottomRight" IsSnapToTickEnabled="True" Margin="0,2,0,8"/>
       </StackPanel>

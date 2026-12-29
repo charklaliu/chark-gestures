@@ -19,7 +19,7 @@ CharkGestures is a standalone desktop utility for browser power users. It runs i
 
 ## Getting started
 
-Windows x64 and .NET Framework 4.8 are required. Download the executable from [GitHub Releases](https://github.com/charklaliu/CharkGestures/releases), exit the old tray process, and start the new executable. Enable your browser in Settings.
+Windows x64 and .NET Framework 4.8 are required. Download the executable from [GitHub Releases](https://github.com/charklaliu/CharkGestures/releases), exit the old tray process, and start the new executable. Enable your browser in Settings. If a remote desktop sends injected mouse events, opt in to remote mouse input compatibility. The tray menu offers listener counters and manual listener restart.
 
 Chrome and Edge are the primary tested browsers. Fourteen browser presets and manual compatible executable paths are available; not every advanced feature has been tested for every browser. The macOS edition is maintained separately and is not included in this prepared Windows snapshot.
 

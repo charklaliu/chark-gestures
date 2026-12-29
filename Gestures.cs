@@ -16,7 +16,7 @@ using System.Collections.Generic;
 [assembly:System.Reflection.AssemblyProduct("Chark Gestures")]
 [assembly:System.Reflection.AssemblyTitle("Chark Gestures")]
 [assembly:System.Reflection.AssemblyCopyright("© chark")]
-[assembly:System.Reflection.AssemblyVersion("0.4.19.0")]
+[assembly:System.Reflection.AssemblyVersion("0.4.20.0")]
 partial class Gestures {
  static readonly Version Release=typeof(Gestures).Assembly.GetName().Version;
 sealed class UpdateInfo {
@@ -253,7 +253,7 @@ sealed class UpdateInfo {
  // One premultiplied-alpha overlay, matching the original AppKit drawing coordinates.
  sealed class Trail:Form {
   readonly List<Point> points=new List<Point>();
-  readonly System.Windows.Forms.Timer clock=new System.Windows.Forms.Timer{Interval=15};
+  readonly System.Windows.Forms.Timer clock=new System.Windows.Forms.Timer{Interval=SystemInformation.TerminalServerSession?30:20};
   int painted; string drawnCode="";bool drawnOverflow;
   public static readonly Dictionary<string,string> names=new Dictionary<string,string>{
    {"U","向上翻页"},{"D","向下翻页"},{"L","后退"},{"R","前进"},{"UL","上一标签"},{"UR","下一标签"},
@@ -358,7 +358,7 @@ sealed class UpdateInfo {
  static int sensitivity=20;
  static void Save(Dictionary<string,string> map){
   var lines=new List<string>();
-  lines.Add("#"+sensitivity+","+chrome.Checked+","+edge.Checked+","+tabs.Checked+","+visual.Checked+","+background+","+EncodeBrowsers()+","+pageDrags+","+plusEnabled+","+enabled+",14");
+  lines.Add("#"+sensitivity+","+chrome.Checked+","+edge.Checked+","+tabs.Checked+","+visual.Checked+","+background+","+EncodeBrowsers()+","+pageDrags+","+plusEnabled+","+enabled+",14,"+remoteInput);
   foreach(var pair in map)lines.Add(pair.Key+"="+pair.Value);
   System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(config));
   if(!System.IO.File.Exists(config)){System.IO.File.WriteAllLines(config,lines);return;}
@@ -377,7 +377,7 @@ sealed class UpdateInfo {
   }
   sensitivity=Math.Max(6,Math.Min(48,int.Parse(opts[0])));
   chrome.Checked=bool.Parse(opts[1]);edge.Checked=bool.Parse(opts[2]);
-  tabs.Checked=bool.Parse(opts[3]);visual.Checked=bool.Parse(opts[4]);background=opts.Length>5&&bool.Parse(opts[5]);ReadBrowsers(opts);pageDrags=opts.Length<=7||bool.Parse(opts[7]);plusEnabled=opts.Length>8?bool.Parse(opts[8]):tabs.Checked;enabled=opts.Length<=9||bool.Parse(opts[9]);pause.Checked=!enabled;MigrateTranslationBinding(map,opts);keys=map;
+  tabs.Checked=bool.Parse(opts[3]);visual.Checked=bool.Parse(opts[4]);background=opts.Length>5&&bool.Parse(opts[5]);ReadBrowsers(opts);pageDrags=opts.Length<=7||bool.Parse(opts[7]);plusEnabled=opts.Length>8?bool.Parse(opts[8]):tabs.Checked;enabled=opts.Length<=9||bool.Parse(opts[9]);remoteInput=opts.Length>11&&bool.Parse(opts[11]);pause.Checked=!enabled;MigrateTranslationBinding(map,opts);keys=map;
  }
  static void MigrateTranslationBinding(Dictionary<string,string> map,string[] opts){
   // Older configurations have no schema marker. Never overwrite user bindings.
@@ -505,7 +505,7 @@ sealed class UpdateInfo {
   System.Windows.Forms.Integration.ElementHost.EnableModelessKeyboardInterop(f);
   Func<string,C.CheckBox> check=n=>(C.CheckBox)f.FindName(n);Func<string,C.Button> btn=n=>(C.Button)f.FindName(n);
   var cards=(C.StackPanel)f.FindName("cards");var slider=(C.Slider)f.FindName("distance");var style=(W.Style)f.FindResource(typeof(C.Button));
-  check("enabled").IsChecked=enabled;check("bg").IsChecked=background;check("visual").IsChecked=visual.Checked;check("chrome").IsChecked=chrome.Checked;check("edge").IsChecked=edge.Checked;check("tabs").IsChecked=tabs.Checked;check("plus").IsChecked=plusEnabled;check("pageDrags").IsChecked=pageDrags;
+  check("enabled").IsChecked=enabled;check("bg").IsChecked=background;check("visual").IsChecked=visual.Checked;check("chrome").IsChecked=chrome.Checked;check("edge").IsChecked=edge.Checked;check("tabs").IsChecked=tabs.Checked;check("plus").IsChecked=plusEnabled;check("pageDrags").IsChecked=pageDrags;check("remoteInput").IsChecked=remoteInput;
   var selection=new HashSet<string>(extra,StringComparer.OrdinalIgnoreCase);
   Action count=delegate{btn("browsers").Content="管理浏览器 · "+(selection.Count+(check("chrome").IsChecked==true?1:0)+(check("edge").IsChecked==true?1:0))+" 个启用  ›";};
   btn("browsers").Click+=delegate{BrowserEditor(f,selection,check("chrome"),check("edge"));count();};check("chrome").Checked+=delegate{count();};check("edge").Checked+=delegate{count();};check("chrome").Unchecked+=delegate{count();};check("edge").Unchecked+=delegate{count();};count();
@@ -540,15 +540,15 @@ sealed class UpdateInfo {
   settingsFlush=flush;saveTimer.Tick+=delegate{flush();};
   changed=delegate{
    if(syncing)return;
-   background=check("bg").IsChecked==true;visual.Checked=check("visual").IsChecked==true;chrome.Checked=check("chrome").IsChecked==true;edge.Checked=check("edge").IsChecked==true;tabs.Checked=check("tabs").IsChecked==true;pageDrags=check("pageDrags").IsChecked==true;plusEnabled=check("plus").IsChecked==true;enabled=check("enabled").IsChecked==true;pause.Checked=!enabled;sensitivity=(int)slider.Value;
+   background=check("bg").IsChecked==true;visual.Checked=check("visual").IsChecked==true;chrome.Checked=check("chrome").IsChecked==true;edge.Checked=check("edge").IsChecked==true;tabs.Checked=check("tabs").IsChecked==true;pageDrags=check("pageDrags").IsChecked==true;remoteInput=check("remoteInput").IsChecked==true;plusEnabled=check("plus").IsChecked==true;enabled=check("enabled").IsChecked==true;pause.Checked=!enabled;sensitivity=(int)slider.Value;
    keys=new Dictionary<string,string>(map);extra=new HashSet<string>(selection,StringComparer.OrdinalIgnoreCase);
    dirty=true;saveTimer.Stop();saveTimer.Start();
   };
-  foreach(string n in new[]{"enabled","bg","visual","chrome","edge","tabs","plus","pageDrags"}){check(n).Checked+=delegate{changed();};check(n).Unchecked+=delegate{changed();};}
+  foreach(string n in new[]{"enabled","bg","visual","chrome","edge","tabs","plus","pageDrags","remoteInput"}){check(n).Checked+=delegate{changed();};check(n).Unchecked+=delegate{changed();};}
   slider.ValueChanged+=delegate{changed();};btn("browsers").Click+=delegate{changed();};
   settingsReload=delegate{
    if(dirty)flush();syncing=true;
-   check("enabled").IsChecked=enabled;check("bg").IsChecked=background;check("visual").IsChecked=visual.Checked;check("chrome").IsChecked=chrome.Checked;check("edge").IsChecked=edge.Checked;check("tabs").IsChecked=tabs.Checked;check("plus").IsChecked=plusEnabled;check("pageDrags").IsChecked=pageDrags;slider.Value=sensitivity;
+   check("enabled").IsChecked=enabled;check("bg").IsChecked=background;check("visual").IsChecked=visual.Checked;check("chrome").IsChecked=chrome.Checked;check("edge").IsChecked=edge.Checked;check("tabs").IsChecked=tabs.Checked;check("plus").IsChecked=plusEnabled;check("pageDrags").IsChecked=pageDrags;check("remoteInput").IsChecked=remoteInput;slider.Value=sensitivity;
    selection.Clear();foreach(string item in extra)selection.Add(item);bool same=map.Count==keys.Count;foreach(var pair in keys){string previous;if(!map.TryGetValue(pair.Key,out previous)||previous!=pair.Value){same=false;break;}}if(!same){map=new Dictionary<string,string>(keys);refresh();}count();syncing=false;
   };
   btn("save").Click+=delegate{flush();if(inlineSettings)f.Hide();else f.Close();};
@@ -655,15 +655,10 @@ sealed class UpdateInfo {
  static bool Target(IntPtr h,Point p){return h!=IntPtr.Zero&&GetAncestor(WindowFromPoint(p),2)==h&&IsEnabledBrowserWindow(h);}
  static bool IsEnabledBrowserWindow(IntPtr h){
   if(h==IntPtr.Zero||(fixtureMode&&!FixtureWindow(h)))return false;
-  var b=new StringBuilder(128); GetClassName(h,b,128);
-  string cls=b.ToString();if(!Family(cls))return false;
-  int pid; GetWindowThreadProcessId(h,out pid);
-  using(var proc=Process.GetProcessById(pid)){
-   string name=proc.ProcessName.ToLowerInvariant();
-   if(EnabledBrowser(name,cls,null))return true;
-   foreach(string item in extra)if(item.EndsWith("\\"+name+".exe",StringComparison.OrdinalIgnoreCase))return EnabledBrowser(name,cls,proc.MainModule.FileName);
-   return false;
-  }
+  string cls=WindowClass(h);if(!Family(cls))return false;
+  string path=BrowserProcessPath(h);if(string.IsNullOrEmpty(path))return false;
+  string name=Path.GetFileNameWithoutExtension(path).ToLowerInvariant();
+  return EnabledBrowser(name,cls,path);
  }
  sealed class Stroke {
   public double X,Y;
@@ -744,9 +739,7 @@ sealed class UpdateInfo {
  static Form dragHint;
  [DllImport("oleacc.dll")] static extern int AccessibleObjectFromPoint(Point p,[MarshalAs(UnmanagedType.Interface)]out Accessibility.IAccessible obj,[MarshalAs(UnmanagedType.Struct)]out object id);
  [DllImport("user32.dll")]static extern uint GetClipboardSequenceNumber();
- static bool CoreBrowser(IntPtr w){
-  try{using(var p=Process.GetProcessById(BrowserPid(w))){return p.ProcessName.Equals("chrome",StringComparison.OrdinalIgnoreCase)||p.ProcessName.Equals("msedge",StringComparison.OrdinalIgnoreCase);}}catch{return false;}
- }
+ static bool CoreBrowser(IntPtr w){if(!Family(WindowClass(w)))return false;string name=BrowserProcessName(w);return name=="chrome"||name=="msedge";}
  static bool WithinDocument(AutomationElement e,int pid,bool allowLink){
   IntPtr w=GetForegroundWindow();if(w==IntPtr.Zero||BrowserPid(w)!=pid)return false;
   bool document=false;var root=AutomationElement.FromHandle(w);
@@ -760,19 +753,19 @@ sealed class UpdateInfo {
  }
  sealed class SelectionSnapshot {public IntPtr Window;public Point Point;public string Text;public W.Rect[] Regions;public long Epoch,When;}
  static volatile SelectionSnapshot selectionSnapshot;
- static int selectionBusy; static IntPtr selectionProbeWindow;static Point selectionProbePoint;static long selectionProbeEpoch,selectionProbeWhen;
+ static int selectionBusy;
  static System.Windows.Forms.Timer selectionTimer;
  [DllImport("user32")]static extern short GetAsyncKeyState(int key);
  static void StartSelectionProbe(){
-  selectionTimer=new System.Windows.Forms.Timer{Interval=80};
+  selectionTimer=new System.Windows.Forms.Timer{Interval=100};
   selectionTimer.Tick+=delegate{
-   if(!pageDrags||pause.Checked||active||(Control.ModifierKeys!=Keys.None&&Control.ModifierKeys!=Keys.Control)||(GetAsyncKeyState(1)&0x8000)!=0){selectionSnapshot=null;return;}
+   if(!pageDrags||pause.Checked||active||(Control.ModifierKeys!=Keys.None&&Control.ModifierKeys!=Keys.Control)||(GetAsyncKeyState(1)&0x8000)!=0){selectionSnapshot=null;selectionGate.Reset();return;}
    IntPtr w=GetForegroundWindow();Point at=Cursor.Position;long epoch=Interlocked.Read(ref inputEpoch);
+   if(!Family(WindowClass(w))){selectionSnapshot=null;selectionGate.Reset();return;}
+   var prior=selectionSnapshot;bool has=prior!=null&&prior.Window==w&&prior.Epoch==epoch;
+   if(!selectionGate.ShouldProbe(w,at,ProbeEpoch(epoch),MonotonicMs(),has))return;
    if(!DragBrowser(w)||!Target(w,at)){selectionSnapshot=null;return;}
-   var prior=selectionSnapshot;if(prior!=null&&prior.Window==w&&prior.Epoch==epoch&&Math.Abs(prior.Point.X-at.X)<=6&&Math.Abs(prior.Point.Y-at.Y)<=6&&(Stopwatch.GetTimestamp()-prior.When)<Stopwatch.Frequency/4)return;
-   long now=Stopwatch.GetTimestamp();if(selectionProbeWindow==w&&selectionProbeEpoch==epoch&&Math.Abs(selectionProbePoint.X-at.X)<=6&&Math.Abs(selectionProbePoint.Y-at.Y)<=6&&now-selectionProbeWhen<Stopwatch.Frequency*(prior==null?2:1)/5)return;
    if(Interlocked.CompareExchange(ref selectionBusy,1,0)!=0)return;
-   selectionProbeWindow=w;selectionProbePoint=at;selectionProbeEpoch=epoch;selectionProbeWhen=now;
    ThreadPool.QueueUserWorkItem(delegate{
     try{W.Rect[] regions;string value=SelectedText(at,BrowserPid(w),out regions);if(value!=null&&GetForegroundWindow()==w&&epoch==Interlocked.Read(ref inputEpoch)){FixtureLog("selection preflight valid length="+value.Length);selectionSnapshot=new SelectionSnapshot{Window=w,Point=at,Text=value,Regions=regions,Epoch=epoch,When=Stopwatch.GetTimestamp()};}else selectionSnapshot=null;}
     catch{selectionSnapshot=null;}finally{Interlocked.Exchange(ref selectionBusy,0);}
@@ -780,7 +773,7 @@ sealed class UpdateInfo {
   };selectionTimer.Start();
  }
  static string SnapshotAt(IntPtr w,Point p,long epoch){
-  var c=selectionSnapshot;if(c==null||c.Window!=w||c.Epoch!=epoch-1||Stopwatch.GetTimestamp()-c.When>Stopwatch.Frequency*3/4)return null;
+  var c=selectionSnapshot;if(c==null||c.Window!=w||c.Epoch!=epoch-1||Stopwatch.GetTimestamp()-c.When>Stopwatch.Frequency*3/2)return null;
   bool inside=Math.Abs(c.Point.X-p.X)<=8&&Math.Abs(c.Point.Y-p.Y)<=8;
   if(c.Regions!=null)foreach(var rect in c.Regions)if(rect.Contains(new W.Point(p.X,p.Y))){inside=true;break;}
   if(!inside)return null;
@@ -829,7 +822,7 @@ sealed class UpdateInfo {
   return null;
  }
  static bool DragBrowser(IntPtr w){
-  if(CoreBrowser(w))return true;
+  if(w==IntPtr.Zero||!Family(WindowClass(w)))return false;if(CoreBrowser(w))return true;
   if(w==IntPtr.Zero)return false;var c=new StringBuilder(128);GetClassName(w,c,c.Capacity);
   return c.ToString().StartsWith("Chrome_WidgetWin_")||c.ToString()=="360se6_Frame"||c.ToString()=="360chrome_Frame"||c.ToString()=="QQBrowser_WidgetWin_1";
  }
@@ -1092,22 +1085,22 @@ sealed class UpdateInfo {
  static IntPtr Hook(int n,IntPtr m,IntPtr d){
   // Keep the production mouse hook path as small and predictable as v0.4.16.
   try{
-   int msg=m.ToInt32();bool physical=n>=0&&((Marshal.ReadInt32(d,12)&1)==0||fixtureMode);
-   bool replay=fixtureMode&&n>=0&&(Marshal.ReadInt32(d,12)&1)!=0&&Marshal.ReadIntPtr(d,IntPtr.Size==8?24:20)==ReplayMarker;
+   if(n<0)return CallNextHookEx(hook,n,m,d);Interlocked.Increment(ref hookEvents);int msg=m.ToInt32();int flags=Marshal.ReadInt32(d,12);IntPtr extraInfo=(flags&1)!=0?Marshal.ReadIntPtr(d,IntPtr.Size==8?24:20):IntPtr.Zero;bool physical=AcceptMouseInput(flags,extraInfo,remoteInput,fixtureMode);if(!physical&&(msg==513||msg==516)&&extraInfo!=ReplayMarker)Interlocked.Increment(ref ignoredInjected);
+   bool replay=(flags&1)!=0&&extraInfo==ReplayMarker;
    if(replay)return CallNextHookEx(hook,n,m,d);
    if(physical&&(msg==513||msg==516||msg==519||msg==523)){
     Interlocked.Increment(ref inputEpoch);if(msg!=516)lastNativeRightClickBrowser=IntPtr.Zero;
     try{DismissTranslationOnOutsideClick(new Point(Marshal.ReadInt32(d),Marshal.ReadInt32(d,4)));}catch{} // optional UI must never interrupt gesture recognition
    }
    if(physical&&(msg==513||msg==514||(msg==512&&leftDrag!=null))){var q=new Point(Marshal.ReadInt32(d),Marshal.ReadInt32(d,4));HandleLeft(msg,q);}
-   if(n>=0&&(active||msg==516)&&((Marshal.ReadInt32(d,12)&1)==0||fixtureTranslationMode||fixtureMenuRecoveryMode)){
+   if(physical&&(active||msg==516)){
     Point p=new Point(Marshal.ReadInt32(d),Marshal.ReadInt32(d,4));
     if(msg==516){
-     CancelLeft();active=false;window=GetForegroundWindow();rightMenu=IntPtr.Zero;rightMenuPossible=false;menuProbeQueued=false;
+     Interlocked.Increment(ref rightAttempts);CancelLeft();active=false;window=GetForegroundWindow();rightMenu=IntPtr.Zero;rightMenuPossible=false;menuProbeQueued=false;
      if(!pause.Checked&&Control.ModifierKeys==Keys.None){
       bool normal=Target(window,p); // original trusted foreground/root test
       IntPtr candidate=IntPtr.Zero,menu=IntPtr.Zero;
-      if(normal||TryOwnedMenuTarget(p,window,out candidate,out menu)){
+      if(normal||((Family(WindowClass(window))||ContextPopupWindow(window))&&TryOwnedMenuTarget(p,window,out candidate,out menu))){Interlocked.Increment(ref rightAccepted);
        if(!normal){window=candidate;rightMenu=menu;}
        rightMenuPossible=rightMenu!=IntPtr.Zero||lastNativeRightClickBrowser==window;
        FixtureLog("right target: "+(normal?"normal":"owned menu")+" menu="+rightMenu);
@@ -1352,18 +1345,18 @@ sealed class UpdateInfo {
    config=Path.Combine(Path.GetTempPath(),"CharkGestures-test-"+Guid.NewGuid().ToString("N"),"settings.txt");
    try{
     chrome.Checked=edge.Checked=tabs.Checked=visual.Checked=true;
-    pageDrags=true;sensitivity=17;extra.Add("brave");keys["DR"]="^f";Save(keys);
-    pageDrags=false;sensitivity=8;extra.Clear();keys.Clear();LoadConfig();
-    if(!pageDrags||sensitivity!=17||!extra.Contains("brave")||keys["DR"]!="^f")return 91;
+    pageDrags=true;remoteInput=true;sensitivity=17;extra.Add("brave");keys["DR"]="^f";Save(keys);
+    pageDrags=false;remoteInput=false;sensitivity=8;extra.Clear();keys.Clear();LoadConfig();
+    if(!pageDrags||!remoteInput||sensitivity!=17||!extra.Contains("brave")||keys["DR"]!="^f")return 91;
     File.WriteAllText(config,"#16,True,True,True,True,False,\r\nDR=^w\r\n");LoadConfig();
-    if(!pageDrags||keys["DR"]!="^w")return 92;return 0;
+    if(!pageDrags||remoteInput||keys["DR"]!="^w")return 92;return 0;
    }finally{if(File.Exists(config))File.Delete(config);if(Directory.Exists(Path.GetDirectoryName(config)))Directory.Delete(Path.GetDirectoryName(config));}
   }
   if(args.Length>0&&args[0]=="--xaml-test"){
    var view=(W.Window)W.Markup.XamlReader.Load(typeof(Gestures).Assembly.GetManifestResourceStream("settings"));
-   bool valid=view.FindName("pageDrags") is C.CheckBox&&view.FindName("browsers") is C.Button&&view.FindName("cards") is C.StackPanel;return valid?0:93;
+   bool valid=view.FindName("pageDrags") is C.CheckBox&&view.FindName("remoteInput") is C.CheckBox&&view.FindName("browsers") is C.Button&&view.FindName("cards") is C.StackPanel;return valid?0:93;
   }
-  if(args.Length>0&&args[0]=="--signature-test")return TestSignatures();if(args.Length>0&&args[0]=="--update-test")return TestUpdates();if(args.Length>0&&args[0]=="--update-source-test")return UpdateSourceTest();
+  if(args.Length>0&&args[0]=="--signature-test")return TestSignatures();if(args.Length>0&&args[0]=="--update-test")return TestUpdates();if(args.Length>0&&args[0]=="--update-source-test")return UpdateSourceTest();if(args.Length>0&&args[0]=="--input-health-test")return InputHealthTest();if(args.Length==2&&args[0]=="--window-identity-test"){long hwnd;if(!long.TryParse(args[1],out hwnd))return 188;chrome.Checked=edge.Checked=true;return IsEnabledBrowserWindow((IntPtr)hwnd)?0:189;}
   if(args.Length==3&&args[0]=="--package-test"){
    string temp=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N")+".bin");
    try{Extract(File.ReadAllBytes(args[1]),temp,ParseRelease(args[2]));return 0;}catch(InvalidDataException){return 25;}finally{if(File.Exists(temp))File.Delete(temp);}
@@ -1404,20 +1397,20 @@ sealed class UpdateInfo {
     try{System.IO.File.Delete(config+".tmp");System.IO.File.Delete(config);System.IO.Directory.Delete(System.IO.Path.GetDirectoryName(config));}catch(UnauthorizedAccessException){}return ok?0:8;}catch(Exception ex){Console.WriteLine(ex);return 9;}
    }
    try{if(!fixtureMode){LoadConfig();LoadTranslationSettings();LoadHttpTranslationProfile();}}catch{MessageBox.Show("无法读取设置，使用默认手势");}
-   var menu=new ContextMenu(new[]{new MenuItem("手势设置…",delegate{Settings();}),new MenuItem("重新启用手势",delegate{pause.Checked=false;enabled=true;try{Save(keys);}catch{}if(RestartHook())Tip("鼠标监听已重启");}),new MenuItem("-"),chrome,edge,tabs,visual,pause,new MenuItem("退出",delegate{ExitMain();})});
+   var menu=new ContextMenu(new[]{new MenuItem("手势设置…",delegate{Settings();}),new MenuItem("监听状态",delegate{ShowHookHealth();}),new MenuItem("重新启用手势",delegate{pause.Checked=false;enabled=true;try{Save(keys);}catch{}if(RestartHook())Tip("鼠标监听已重启");}),new MenuItem("-"),chrome,edge,tabs,visual,pause,new MenuItem("退出",delegate{ExitMain();})});
    tray=new NotifyIcon{Text="Chark Gestures "+Release.ToString(3),Icon=new Icon(typeof(Gestures).Assembly.GetManifestResourceStream("appicon"),32,32),ContextMenu=menu,Visible=true};
    tray.MouseClick+=delegate(object sender,MouseEventArgs e){if(e.Button==MouseButtons.Left)Settings();};
    if(args.Length>0&&args[0]=="--uitest"){
     EditorWindow();Application.DoEvents();settings.UpdateLayout();var bitmap=new W.Media.Imaging.RenderTargetBitmap((int)settings.ActualWidth,(int)settings.ActualHeight,96,96,W.Media.PixelFormats.Pbgra32);bitmap.Render(settings);var enc=new W.Media.Imaging.PngBitmapEncoder();enc.Frames.Add(W.Media.Imaging.BitmapFrame.Create(bitmap));using(var file=System.IO.File.Create("preview.png"))enc.Save(file);var demo=Dialog(settings,"发现新版本","v0.4.8   →   v0.4.9\n\n更新后将自动重启，请先保存设置。",true);demo.Show();demo.UpdateLayout();var shot=new W.Media.Imaging.RenderTargetBitmap((int)demo.ActualWidth,(int)demo.ActualHeight,96,96,W.Media.PixelFormats.Pbgra32);shot.Render(demo);var png=new W.Media.Imaging.PngBitmapEncoder();png.Frames.Add(W.Media.Imaging.BitmapFrame.Create(shot));using(var output=File.Create("dialog.png"))png.Save(output);demo.Close();((C.Button)settings.FindName("browsers")).RaiseEvent(new W.RoutedEventArgs(C.Button.ClickEvent));bool ok=settings.IsVisible;settings.Close();tray.Dispose();return ok?0:7;
    }
-   if(!RestartHook()){tray.Dispose();return 3;}FixtureLog("hook ready");StartSelectionProbe();
+   if(!RestartHook()){tray.Dispose();return 3;}FixtureLog("hook ready");StartSelectionProbe();if(!fixtureMode)StartHookHealth();
    if(normal){if(!background||(!upgraded&&args.Length>0)){Settings();Application.DoEvents();}else{inlineSettings=true;parentId=Process.GetCurrentProcess().Id;Later(delegate{if(settings==null)EditorWindow(false);});}}
    if(args.Length>0&&args[0]=="--drawtest"){window=GetForegroundWindow();active=true;path="DR";Box b;if(!GetWindowRect(window,out b))return 6;trail.Begin(new Point(b.L+50,b.T+50));trail.Add(new Point(b.L+50,b.T+140));trail.Add(new Point(b.L+180,b.T+140));trail.Render();Application.DoEvents();bool ok=trail.OverlayVisible&&GetForegroundWindow()==window;trail.End();UnhookWindowsHookEx(hook);tray.Dispose();trail.Dispose();return ok?0:6;}
    if(args.Length>0&&args[0]=="--smoke"){UnhookWindowsHookEx(hook);tray.Dispose();return 0;}
    if(background&&normal&&args.Length==0)Tip("单击托盘图标打开设置，Shift + 右键保留原菜单。");
    var watcher=ThreadPool.RegisterWaitForSingleObject(reopen,delegate(object state,bool timeout){Later(Settings);},null,-1,false);
    if(upgraded)Later(delegate{using(var ack=EventWaitHandle.OpenExisting("Local\\CGReady"+args[1]))ack.Set();Tip("已更新至 v"+Release.ToString(3));});
-   try{Application.Run();}finally{watcher.Unregister(null);if(selectionTimer!=null)selectionTimer.Dispose();UnhookWindowsHookEx(hook);trail.Dispose();if(dragHint!=null)dragHint.Dispose();tray.Dispose();ui.Dispose();}}}
+   try{Application.Run();}finally{watcher.Unregister(null);if(selectionTimer!=null)selectionTimer.Dispose();if(hookHealthTimer!=null)hookHealthTimer.Dispose();UnhookWindowsHookEx(hook);trail.Dispose();if(dragHint!=null)dragHint.Dispose();tray.Dispose();ui.Dispose();}}}
   }return 0;
  }
 }

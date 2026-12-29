@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.20 — Windows performance preview
+
+- Reduce browser process lookup overhead and throttle selection accessibility probes, especially while idle or moving the pointer.
+- Recover suspected timed-out mouse hooks only after pointer motion with no callbacks and all mouse buttons released.
+- Optional remote mouse compatibility; ignore all CharkGestures replay events and lower-integrity injected events.
+- Add tray listener status with aggregate counters; no URLs or selected text recorded.
+- Preserve existing gesture, translation, and update-source configuration.
+
 ## 0.4.19 — Windows preview
 
 - GitHub Releases is the default update source, with a configurable domestic HTTPS update channel.

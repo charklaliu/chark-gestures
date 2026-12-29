@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 $exe = (Resolve-Path -LiteralPath '.\CharkGestures.exe').Path
 $version = [Reflection.AssemblyName]::GetAssemblyName($exe).Version.ToString(3)
-$tests = @('--signature-test','--stroke-test','--drag-test','--test','--browser-test','--update-test','--update-source-test','--isolated-config-test','--xaml-test','--reset-test','--circle-test','--translation-test','--custom-translation-test','--translation-interaction-test','--gesture-menu-test','--translation-layout-test')
+$tests = @('--signature-test','--stroke-test','--drag-test','--test','--browser-test','--update-test','--update-source-test','--input-health-test','--isolated-config-test','--xaml-test','--reset-test','--circle-test','--translation-test','--custom-translation-test','--translation-interaction-test','--gesture-menu-test','--translation-layout-test')
 function Invoke-Check([string[]]$Arguments) {
     $p = Start-Process -FilePath $exe -ArgumentList $Arguments -WindowStyle Hidden -PassThru
     if (!$p.WaitForExit(60000)) { Stop-Process -Id $p.Id; throw "Timed out: $($Arguments[0])" }
