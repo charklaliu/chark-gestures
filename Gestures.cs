@@ -16,7 +16,7 @@ using System.Collections.Generic;
 [assembly:System.Reflection.AssemblyProduct("Chark Gestures")]
 [assembly:System.Reflection.AssemblyTitle("Chark Gestures")]
 [assembly:System.Reflection.AssemblyCopyright("© chark")]
-[assembly:System.Reflection.AssemblyVersion("0.4.20.0")]
+[assembly:System.Reflection.AssemblyVersion("0.4.21.0")]
 partial class Gestures {
  static readonly Version Release=typeof(Gestures).Assembly.GetName().Version;
 sealed class UpdateInfo {

@@ -2,7 +2,7 @@ using W=System.Windows;using C=System.Windows.Controls;
 using System;using System.IO;using System.Text;using System.Text.RegularExpressions;using System.Collections.Generic;using System.Diagnostics;using System.Net.Http;using System.Security.Cryptography;using System.Threading.Tasks;
 
 partial class Gestures {
- const string DefaultGitHubRepo="charklaliu/CharkGestures";
+ const string DefaultGitHubRepo="charklaliu/chark-gestures";
  sealed class UpdatePrefs {
   public string Source{get;set;} public string GitHubRepo{get;set;} public string DomesticUrl{get;set;}
   public UpdatePrefs(){Source="github";GitHubRepo=DefaultGitHubRepo;DomesticUrl="";}
@@ -18,7 +18,7 @@ partial class Gestures {
  }
  static void ValidateUpdatePrefs(UpdatePrefs p){
   if(p==null||(p.Source!="github"&&p.Source!="domestic"))throw new FormatException("请选择更新源。");
-  p.GitHubRepo=ValidateRepo(p.GitHubRepo);p.DomesticUrl=(p.DomesticUrl??"").Trim();
+  p.GitHubRepo=ValidateRepo(p.GitHubRepo);if(p.GitHubRepo.Equals("charklaliu/CharkGestures",StringComparison.OrdinalIgnoreCase))p.GitHubRepo=DefaultGitHubRepo;p.DomesticUrl=(p.DomesticUrl??"").Trim();
   if(p.DomesticUrl!=""||p.Source=="domestic"){
    try{var u=DownloadUrl(p.DomesticUrl);if(u.Fragment!="")throw new FormatException();}catch(FormatException){throw new FormatException("国内更新地址必须是有效 HTTPS 接口。");}
   }
@@ -118,9 +118,9 @@ partial class Gestures {
   string original=config;string folder=Path.Combine(Path.GetTempPath(),"CG-update-test-"+Guid.NewGuid().ToString("N"));
   try{
    config=Path.Combine(folder,"settings.txt");var p=LoadUpdatePrefs();if(p.Source!="github"||p.GitHubRepo!=DefaultGitHubRepo)return 171;
-   p.DomesticUrl="https://example.test/feed?appKey=fixture-not-secret";p.Source="domestic";SaveUpdatePrefs(p);
+   p.GitHubRepo="charklaliu/CharkGestures";p.DomesticUrl="https://example.test/feed?appKey=fixture-not-secret";p.Source="domestic";SaveUpdatePrefs(p);
    if(Encoding.UTF8.GetString(File.ReadAllBytes(UpdatePrefsPath())).Contains("fixture-not-secret"))return 172;
-   p=LoadUpdatePrefs();if(p.Source!="domestic"||!p.DomesticUrl.EndsWith("fixture-not-secret"))return 173;
+   p=LoadUpdatePrefs();if(p.Source!="domestic"||p.GitHubRepo!=DefaultGitHubRepo||!p.DomesticUrl.EndsWith("fixture-not-secret"))return 173;
    p.Source="github";SaveUpdatePrefs(p);if(LoadUpdatePrefs().Source!="github"||!File.Exists(UpdatePrefsPath()+".bak"))return 174;
    try{ValidateRepo("x/../evil");return 175;}catch(FormatException){}
    string repo=DefaultGitHubRepo,tag="v1.0.0",name="CharkGestures-1.0.0.exe";

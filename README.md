@@ -28,7 +28,7 @@ Chrome、Edge、Firefox、Brave、Vivaldi、Opera/GX、360 安全浏览器、360
 
 ## 快速开始
 
-1. 从 [GitHub Releases](https://github.com/charklaliu/CharkGestures/releases) 获取 Windows x64 版本。预发布版本适合体验和反馈。
+1. 从 [GitHub Releases](https://github.com/charklaliu/chark-gestures/releases) 获取 Windows x64 版本。预发布版本适合体验和反馈。
 2. 退出旧版托盘程序，双击下载的 EXE。需要 Windows x64 与 .NET Framework 4.8。
 3. 打开设置，启用需要的浏览器，保存配置。
 4. 在浏览器中按住右键拖动并松开；如需保留原生菜单，按住 Shift 再右击。建议先在空白标签页试用。若远程控制软件发送的鼠标事件未触发手势，可尝试开启「兼容远程鼠标输入」。托盘右键的「监听状态」显示匿名计数，「重新启用手势」可手动恢复监听。

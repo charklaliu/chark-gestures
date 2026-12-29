@@ -23,7 +23,7 @@ The workflow does not need a personal access token; the release job uses the sho
 - Review the unified source and initialize a clean Git history. Do not commit previous personal-release directories, working logs or real user configs.
 - Validate the GitHub runner build and perform manual physical right-drag and translation tests.
 - Tag only after testing. Draft release remains unpublished until explicitly reviewed.
-- The default GitHub repository is charklaliu/CharkGestures. The client expects a stable vX.Y.Z release with CharkGestures-X.Y.Z.exe and a matching .exe.sig file containing the Base64 Ed25519 signature of the actual executable. Sign externally using the authorized release key; never upload private keys. The workflow intentionally does not generate signatures without configured trustworthy signing. Domestic HTTPS endpoints can be configured locally without modifying source.
+- The default GitHub repository is charklaliu/chark-gestures. The client expects a stable vX.Y.Z release with CharkGestures-X.Y.Z.exe and a matching .exe.sig file containing the Base64 Ed25519 signature of the actual executable. Sign externally using the authorized release key; never upload private keys. The workflow intentionally does not generate signatures without configured trustworthy signing. Domestic HTTPS endpoints can be configured locally without modifying source.
 - Add released EXE and ZIP hashes; do not call unsigned binaries Authenticode signed.
 
 ## Cross-platform follow-up

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.21 — GitHub publication preview
+
+- Use the actual public GitHub repository, charklaliu/chark-gestures.
+- Migrate the previous proposed update repository name without modifying domestic update or translation settings.
+
 ## 0.4.20 — Windows performance preview
 
 - Reduce browser process lookup overhead and throttle selection accessibility probes, especially while idle or moving the pointer.
