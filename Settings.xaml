@@ -1,0 +1,91 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Chark Gestures" Width="756" Height="742" MinWidth="720" MinHeight="640" Background="#DFE5EE" FontFamily="Microsoft YaHei UI, Segoe UI Variable Text, Segoe UI" FontSize="14.2" Foreground="#212326" WindowStartupLocation="CenterScreen" UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
+ <Window.Resources><DropShadowEffect x:Key="MenuShadow" BlurRadius="14" ShadowDepth="3" Opacity=".18" Color="#13243A"/>
+  <SolidColorBrush x:Key="Accent" Color="#087AFF"/>
+  <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint=".1,1"><GradientStop Color="#229AFF" Offset="0"/><GradientStop Color="#006DF6" Offset="1"/></LinearGradientBrush>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#FFFFFF"/><Setter Property="Foreground" Value="#252629"/><Setter Property="BorderBrush" Value="#DADCE0"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="10,3"/><Setter Property="MinHeight" Value="26"/><Setter Property="FontSize" Value="13.4"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="frame" CornerRadius="7" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="frame" Property="BorderBrush" Value="#8BB9FB"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="frame" Property="Opacity" Value=".76"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="frame" Property="BorderBrush" Value="#2286FA"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="frame" Property="Opacity" Value=".42"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="CheckBox">
+   <Setter Property="Margin" Value="0,5"/><Setter Property="Cursor" Value="Hand"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="17"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Border x:Name="box" Width="14.5" Height="14.5" CornerRadius="4" HorizontalAlignment="Left" VerticalAlignment="Center" Background="#FFFFFF" BorderBrush="#C9CDD3" BorderThickness="1"><Path x:Name="tick" Visibility="Collapsed" Data="M2,6 L5,9 L11,2.5" Stroke="White" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ContentPresenter Grid.Column="1" VerticalAlignment="Center" Margin="4,0,0,0"/></Grid><ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="box" Property="Background" Value="{StaticResource AccentGradient}"/><Setter TargetName="box" Property="BorderBrush" Value="#087AFF"/><Setter TargetName="tick" Property="Visibility" Value="Visible"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="box" Property="BorderBrush" Value="#70A7F2"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="box" Property="BorderBrush" Value="#087AFF"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".5"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ComboBoxItem">
+   <Setter Property="Height" Value="22"/><Setter Property="FontSize" Value="14.3"/><Setter Property="Padding" Value="5,2"/><Setter Property="Margin" Value="0,1"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem"><Border x:Name="item" CornerRadius="5" Background="Transparent" Padding="{TemplateBinding Padding}"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="17"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Path x:Name="chosen" Data="M0,5 L4,9 L11,0" Stroke="White" StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" Visibility="Collapsed"/><ContentPresenter Grid.Column="1" VerticalAlignment="Center"/></Grid></Border><ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="item" Property="Background" Value="#DCEBFC"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter TargetName="item" Property="Background" Value="#4D97F5"/><Setter TargetName="chosen" Property="Visibility" Value="Visible"/><Setter Property="Foreground" Value="White"/></Trigger><MultiTrigger><MultiTrigger.Conditions><Condition Property="IsSelected" Value="True"/><Condition Property="IsHighlighted" Value="True"/></MultiTrigger.Conditions><Setter TargetName="item" Property="Background" Value="#2786F5"/></MultiTrigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ComboBox">
+   <Setter Property="VirtualizingStackPanel.IsVirtualizing" Value="True"/><Setter Property="VirtualizingStackPanel.VirtualizationMode" Value="Recycling"/><Setter Property="ItemsPanel"><Setter.Value><ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate></Setter.Value></Setter><Setter Property="MinHeight" Value="25"/><Setter Property="Foreground" Value="#242527"/><Setter Property="FontSize" Value="14"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="MaxDropDownHeight" Value="472"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox"><Grid>
+    <ToggleButton x:Name="DropDownToggle" Focusable="False" ClickMode="Release" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+     <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border x:Name="box" Background="#FFFFFF" BorderBrush="#DADCE0" BorderThickness="1" CornerRadius="6"><Grid><Border x:Name="chevronBox" Background="{StaticResource AccentGradient}" Width="18" Height="18" CornerRadius="5" Margin="0,0,3,0" HorizontalAlignment="Right" VerticalAlignment="Center"><Path Data="M0,3 L4,0 L8,3 M0,7 L4,10 L8,7" Stroke="White" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></Grid></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="box" Property="BorderBrush" Value="#95B8E8"/></Trigger><Trigger Property="IsChecked" Value="True"><Setter TargetName="box" Property="BorderBrush" Value="#80ABF0"/></Trigger></ControlTemplate.Triggers></ControlTemplate></ToggleButton.Template>
+    </ToggleButton>
+    <ContentPresenter Margin="9,0,24,0" HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+    <Popup Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False" IsOpen="{TemplateBinding IsDropDownOpen}" PopupAnimation="None">
+     <Border Background="#F2F3F5" BorderBrush="#BFC5CC" BorderThickness="1" CornerRadius="9" MinWidth="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}" Padding="5" Margin="7" Effect="{StaticResource MenuShadow}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="True"><ItemsPresenter/></ScrollViewer>
+     </Border>
+    </Popup>
+   </Grid></ControlTemplate></Setter.Value></Setter>
+  </Style>
+  
+  <Style TargetType="Slider"><Setter Property="Height" Value="28"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider"><Grid Margin="2,0"><Grid.RowDefinitions><RowDefinition Height="*"/></Grid.RowDefinitions><TickBar x:Name="ticks" Placement="Bottom" Fill="#C6CAD0" Height="9" VerticalAlignment="Center" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" TickFrequency="{TemplateBinding TickFrequency}" ReservedSpace="16"/><Border Height="3" Background="#D9DDE3" CornerRadius="2" VerticalAlignment="Center" Margin="8,0"/><Track x:Name="PART_Track" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{Binding Value,RelativeSource={RelativeSource TemplatedParent},Mode=TwoWay}" Height="27" VerticalAlignment="Center" Orientation="Horizontal" IsDirectionReversed="False"><Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge" Background="Transparent" BorderThickness="0" Focusable="False"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.DecreaseRepeatButton><Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge" Background="Transparent" BorderThickness="0" Focusable="False"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.IncreaseRepeatButton><Track.Thumb><Thumb Width="13" Height="23"><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="White" BorderBrush="#D2D6DB" BorderThickness="1" CornerRadius="6"><Border.Effect><DropShadowEffect ShadowDepth="1" BlurRadius="4" Opacity=".12"/></Border.Effect></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value=".86"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Thumb.Template></Thumb></Track.Thumb></Track></Grid></ControlTemplate></Setter.Value></Setter></Style> </Window.Resources>
+ <Grid Margin="22,21,22,22">
+  <Grid.RowDefinitions><RowDefinition Height="75"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+  <Grid Grid.Row="0" Margin="5,2,0,17">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="65"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <Grid Width="49" Height="49" HorizontalAlignment="Left" VerticalAlignment="Center">
+    <Border CornerRadius="12"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint=".6,1"><GradientStop Color="#0DB8F4" Offset="0"/><GradientStop Color="#2030E4" Offset="1"/></LinearGradientBrush></Border.Background></Border>
+    <Canvas Width="49" Height="49"><Ellipse Width="8" Height="8" Fill="White" Canvas.Left="9" Canvas.Top="8"/><Path Stroke="White" StrokeThickness="4.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M13,21 C12,31 16,32 24,32 L37,32 M30,24 L38,32 L30,40"/></Canvas>
+   </Grid>
+   <Image Name="appIcon" Visibility="Collapsed"/>
+   <StackPanel Grid.Column="1" VerticalAlignment="Center">
+    <TextBlock FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="24" FontWeight="Bold" Text="Chark Gestures" Foreground="#212226"/>
+    <TextBlock Name="version" Foreground="#73767D" FontSize="13.7" Margin="0,4,0,0"/>
+   </StackPanel>
+   <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"><Button Name="translation" Content="翻译设置" Margin="0,0,8,0" Padding="9,3" Background="#F5F9FF" Foreground="#2667BA" ToolTip="配置独立的划词翻译服务与预览；默认圆圈手势可在手势动作中更改。"/><Button Name="updateSource" Content="更新源" Margin="0,0,6,0" Padding="9,3" ToolTip="选择 GitHub 或国内更新源"/><Button Name="update" Content="检查更新" VerticalAlignment="Center" Padding="9,3"/></StackPanel>
+  </Grid>
+  <Grid Grid.Row="1">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="258"/><ColumnDefinition Width="18"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <Border Grid.Column="0" Background="#FFFFFF" CornerRadius="17" Padding="18,18">
+    <Grid>
+     <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,2,0">
+      <StackPanel>
+       <StackPanel Orientation="Horizontal" Margin="0,0,0,13"><Canvas Width="16" Height="16" Margin="0,0,7,0" VerticalAlignment="Center"><Path Data="M5,2 L12,2 A2.5,2.5 0 0 1 12,7 L5,7 A2.5,2.5 0 0 1 5,2 M5,10 L12,10 A2.5,2.5 0 0 1 12,15 L5,15 A2.5,2.5 0 0 1 5,10" Stroke="#22252A" StrokeThickness="1.5"/><Ellipse Width="4" Height="4" Fill="#22252A" Canvas.Left="4" Canvas.Top="3"/><Ellipse Width="4" Height="4" Fill="#22252A" Canvas.Left="10" Canvas.Top="11"/></Canvas><TextBlock FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center">基本设置</TextBlock></StackPanel>
+       <CheckBox Name="enabled" Content="启用鼠标手势" Margin="0,1,0,7">
+        <CheckBox.Template><ControlTemplate TargetType="CheckBox"><StackPanel Orientation="Horizontal"><ContentPresenter VerticalAlignment="Center"/><Border x:Name="rail" Width="38" Height="23" CornerRadius="12" Background="#B8BDC5" Margin="11,0,0,0"><Ellipse x:Name="dot" Width="20" Height="20" Margin="1.5" Fill="#FFFFFF" HorizontalAlignment="Left"/></Border></StackPanel><ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="rail" Property="Background" Value="{StaticResource AccentGradient}"/><Setter TargetName="dot" Property="HorizontalAlignment" Value="Right"/></Trigger></ControlTemplate.Triggers></ControlTemplate></CheckBox.Template>
+       </CheckBox>
+       <CheckBox Name="bg" Content="启动时隐藏设置窗口"/>
+       <Border Height="1" Background="#E1E2E5" Margin="0,9,0,10"/>
+       <TextBlock FontWeight="SemiBold" FontSize="14.5" Margin="0,0,0,3">支持的浏览器</TextBlock>
+       <CheckBox Name="chrome" Content="Google Chrome"/><CheckBox Name="edge" Content="Microsoft Edge"/>
+       <Button Name="browsers" HorizontalAlignment="Stretch" Margin="0,5,0,2" Background="#F6F8FB" Foreground="#3D4F66"/>
+       <Border Height="1" Background="#E1E2E5" Margin="0,10,0,10"/>
+       <TextBlock FontWeight="SemiBold" FontSize="14.5" Margin="0,0,0,3">鼠标操作</TextBlock>
+       <CheckBox Name="tabs" Content="右击标签关闭该页"/>
+       <CheckBox Name="plus" Content="右击 ＋ 打开或搜索剪贴板"/>
+       <CheckBox Name="pageDrags" Content="拖动链接与划词搜索" ToolTip="拖动链接打开新标签；选中文字后直接向右拖动搜索（无需 Ctrl）。"/>
+       <CheckBox Name="visual" Content="显示轨迹和居中提示"/>
+       <Grid Margin="0,7,0,4"><TextBlock>触发距离</TextBlock><TextBlock Name="val" HorizontalAlignment="Right" Foreground="#087AFF" FontWeight="SemiBold"/></Grid>
+       <Slider Name="distance" Minimum="6" Maximum="48" TickFrequency="2" TickPlacement="BottomRight" IsSnapToTickEnabled="True" Margin="0,2,0,8"/>
+      </StackPanel>
+     </ScrollViewer>
+     <StackPanel Grid.Row="1" Margin="0,10,0,0">
+      <TextBlock TextWrapping="Wrap" Foreground="#85868B" FontSize="12.3" Margin="0,0,0,10">按住 Shift 再右击可使用原生菜单。</TextBlock>
+      <Grid><Button Name="save" Content="后台运行" HorizontalAlignment="Left"/><Button Name="cancel" Content="退出程序" HorizontalAlignment="Right"/></Grid>
+     </StackPanel>
+    </Grid>
+   </Border>
+   <Border Grid.Column="2" Background="#FFFFFF" CornerRadius="17" Padding="18,18">
+    <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+     <Grid Margin="0,0,0,11">
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Path Data="M1,1 L1,6 Q1,10 6,10 L14,10 M9,5 L14,10 L9,15" Stroke="#282B30" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="16" Height="16" Margin="0,0,7,0"/><TextBlock FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center">手势动作</TextBlock></StackPanel>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><Button Name="reset" Content="恢复默认" Margin="0,0,7,0"/><Button Name="add" Content="添加" Background="{StaticResource AccentGradient}" Foreground="White" BorderBrush="#087AFF" Padding="11,3"/></StackPanel>
+     </Grid>
+     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Name="cards"/></ScrollViewer>
+    </Grid>
+   </Border>
+  </Grid>
+ </Grid>
+</Window>

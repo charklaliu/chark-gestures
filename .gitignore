@@ -1,0 +1,24 @@
+# compiled output and local test material
+/dist/
+/CharkGestures.exe
+/qa-*/
+/*.log
+/*.tmp
+/translation-http.dat*
+/translation-ui.zoom
+/settings.txt
+/.env*
+/*.pfx
+/*.p12
+/*.pem
+/*.privkey
+/*private*.key
+/*.user
+/*.suo
+/.vs/
+/bin/
+/obj/
+/update-source.dat*
+/translation-layout-test.txt
+/translation-long-*.png
+/PUBLICATION-REVIEW.md
