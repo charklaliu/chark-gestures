@@ -1,0 +1,13 @@
+build/
+dist/
+.DS_Store
+.env*
+AGENTS.md
+*.p12
+*.pfx
+*.keychain*
+*.mobileprovision
+*.key
+!public.key
+*.pem
+!signing-cert.pem
